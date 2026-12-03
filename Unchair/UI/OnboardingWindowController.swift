@@ -11,8 +11,8 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
 
     func show(shell: MenuBarShell) {
         self.shell = shell
+        // Accessory / LSUIElement agents must go regular before a window can key.
         NSApp.setActivationPolicy(.regular)
-        NSApp.activate(ignoringOtherApps: true)
 
         let hosting = NSHostingController(rootView: OnboardingView(shell: shell))
         if window == nil {
@@ -25,6 +25,8 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             window.isReleasedWhenClosed = false
             window.delegate = self
             window.standardWindowButton(.zoomButton)?.isEnabled = false
+            // First-run must land on the active Space even if another app is focused.
+            window.collectionBehavior.insert(.moveToActiveSpace)
             self.window = window
         } else {
             window?.contentViewController = hosting
@@ -37,8 +39,21 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             window?.setContentSize(NSSize(width: 520, height: height))
         }
 
-        window?.makeKeyAndOrderFront(nil)
-        window?.orderFrontRegardless()
+        bringToForeground()
+        // Second kick after the run loop turns — launch-time activate often no-ops for agents.
+        DispatchQueue.main.async { [weak self] in
+            self?.bringToForeground()
+        }
+    }
+
+    private func bringToForeground() {
+        guard let window else { return }
+        NSApp.setActivationPolicy(.regular)
+        window.center()
+        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
+        NSApp.activate(ignoringOtherApps: true)
+        NSRunningApplication.current.activate(options: [.activateAllWindows, .activateIgnoringOtherApps])
     }
 
     func close() {

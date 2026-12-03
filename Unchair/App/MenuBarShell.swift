@@ -217,7 +217,9 @@ final class MenuBarShell: MQTTCommandPerforming {
     private func prepareFirstRunExperience() {
         onboarding.migrateIfNeeded(cameraStatus: cameraAuthorizationStatus)
         guard !onboarding.hasCompletedOnboarding else { return }
-        DispatchQueue.main.async { [weak self] in
+        // Match Today's launch hook: accessory agents need a short delay or the
+        // Welcome window opens without becoming key / frontmost.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
             self?.openOnboarding()
         }
     }
