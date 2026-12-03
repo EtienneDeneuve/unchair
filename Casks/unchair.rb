@@ -1,6 +1,6 @@
 cask "unchair" do
   version "1.0.3"
-  sha256 "f051d86a11257d227bf29e35d2c8c99dc450d38ecb35df9f54c7f9c0a0897017"
+  sha256 "cf8377a3afaae48018cdbc9671063dedb7577d999f7b04be6ed34fab2bb4e9b2"
 
   url "https://github.com/EtienneDeneuve/unchair/releases/download/v#{version}/Unchair-#{version}-macos.dmg"
   name "Unchair"
