@@ -173,7 +173,7 @@ Camera must still be off.
               [figure.stand]
 
     You've been sitting for 52 minutes.
-              Move your ass.
+         Stand up. Keep moving.
 
           Break · 90 seconds
 
@@ -329,14 +329,17 @@ Frames stay in memory and are never saved or uploaded.
 Where things live
 Menu bar → Today, Settings, or Quit.
 
-[Reminders only]          [Enable camera verification]
+                                              [Continue]
+Continue → Apple system camera dialog (`requestAccess`).
 ```
 
 Rules already enforced in code:
-- no auto camera prompt at process launch
-- explain before any system camera sheet
-- camera remains optional and reversible from Settings → Camera and Today recovery
-- Reminders only leaves the core break loop usable without starting capture (`verificationOptedOut`)
+- no auto camera prompt at process launch (only after Welcome Continue / Settings toggle)
+- no custom “Enable / Allow camera” grant UI before the system sheet (App Review 5.1.1(iv))
+- Welcome Continue and Settings toggle call Apple’s `AVCaptureDevice.requestAccess` when undecided
+- preference stays `.skipped` unless the system status is `.authorized`
+- camera remains optional and reversible from Settings → Camera
+- decline still leaves the core break loop usable without starting capture (`verificationOptedOut`)
 - launch at login is opt-in; never silently register a login item
 - existing installs that already answered the system camera prompt migrate quietly (no re-wizard)
 
@@ -370,7 +373,7 @@ Keep the current dry Unchair tone.
 
 Good:
 - `You've been sitting for 52 minutes.`
-- `Move your ass.`
+- `Stand up. Keep moving.`
 - `Postponed. Debt preserved.`
 - `Movement verified.`
 - `On-device · frames are not saved.`

@@ -218,16 +218,8 @@ struct SettingsView: View {
                         Button("Open Camera Settings") {
                             shell.openCameraPrivacySettings()
                         }
-                    } else {
-                        Button("Enable camera verification") {
-                            shell.preferCameraVerification(true)
-                        }
                     }
-                } else if shell.cameraAuthorizationStatus == .notDetermined {
-                    Button("Enable camera verification") {
-                        shell.preferCameraVerification(true)
-                    }
-                } else {
+                } else if shell.cameraAuthorizationStatus != .notDetermined {
                     Text(shell.cameraProbeStatusText)
                         .font(.caption)
                         .foregroundStyle(.secondary)

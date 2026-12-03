@@ -13,11 +13,13 @@ Unchair is a **local-first macOS menu bar app** that reminds the user to take mo
 
 ## Camera / Vision (likely Review questions)
 
-1. Camera permission is **opt-in** (onboarding or Settings). The app does **not** prompt at every launch.  
-2. Frames are processed **in memory only**. Unchair does **not** save video, images, masks, or body landmark streams to disk, and does **not** upload them.  
-3. Persisted break history is **derived scalars** only (timestamps, outcomes, tiny metrics such as stood duration / motion score).  
-4. Face joints from Vision body pose are dropped; Unchair does not build an identity/biometric profile.  
-5. If camera access is denied, busy, or unavailable, the break loop **fail-opens**: reminders continue; the user can still complete/skip without silent stalls.
+1. Camera permission uses **Apple’s system dialog only** (`AVCaptureDevice.requestAccess`). Welcome explains the purpose, then a single **Continue** triggers that API — there is **no** custom “Enable / Allow camera” grant UI (Guideline 5.1.1(iv)).  
+2. Preference is stored as enabled **only** if the system status is `.authorized`; deny/restrict leaves verification off and reminders working. Settings → Camera can opt in later the same way (system sheet when undecided).  
+3. The app does **not** prompt at every launch, and Today has **no** pre-permission CTA.  
+4. Frames are processed **in memory only**. Unchair does **not** save video, images, masks, or body landmark streams to disk, and does **not** upload them.  
+5. Persisted break history is **derived scalars** only (timestamps, outcomes, tiny metrics such as stood duration / motion score).  
+6. Face joints from Vision body pose are dropped; Unchair does not build an identity/biometric profile.  
+7. If camera access is denied, busy, or unavailable, the break loop **fail-opens**: reminders continue; the user can still complete/skip without silent stalls.
 
 Purpose string (`NSCameraUsageDescription`):
 
@@ -25,10 +27,10 @@ Purpose string (`NSCameraUsageDescription`):
 
 ## How to exercise the main path
 
-1. Launch Unchair (menu bar extra).  
-2. Open **Settings** from the menu → review Schedule / Camera preference.  
-3. Optionally grant Camera, then **Start Break Now** from the menu.  
-4. Observe the break overlay; with camera authorized, movement verification may run locally.  
+1. Launch Unchair (menu bar extra) and finish Welcome with **Continue** — the **system** camera dialog appears (Apple API).  
+2. Allow or Don’t Allow; reminders work either way.  
+3. Open **Settings → Camera** to change the preference later.  
+4. **Start Break Now** from the menu; with camera authorized, movement verification may run locally.  
 5. Open **Today** for local history / Human Runtime card.  
 6. No account sign-in is required.
 

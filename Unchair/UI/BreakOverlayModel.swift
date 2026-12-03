@@ -106,7 +106,7 @@ struct BreakOverlayModel: Equatable, Sendable {
         let minutes = max(1, Int((sittingSeconds / 60).rounded()))
         return BreakOverlayModel(
             headline: "You've been sitting for \(minutes) minutes.",
-            subheadline: "Move your ass.",
+            subheadline: "Stand up. Keep moving.",
             primaryActionTitle: "Start \(Int(breakDuration.seconds))s break",
             secondaryActionTitle: "Skip for now",
             escapeHint: "Esc postpones 15 minutes · ⌘Q quits Unchair",

@@ -6,11 +6,12 @@ final class OnboardingFlowTests: XCTestCase {
     private func makeShell(
         camera: CameraAuthorizationStatus,
         onboarding: UserDefaultsOnboardingPreferences,
-        presentsOnboardingAtLaunch: Bool = false
+        presentsOnboardingAtLaunch: Bool = false,
+        grantOnRequest: CameraAuthorizationStatus = .authorized
     ) -> MenuBarShell {
         let clock = ControllableClock(now: Date(timeIntervalSince1970: 0))
         let capture = FakeCameraCapture()
-        let authorizer = FakeCameraAuthorizer(initial: camera, grantOnRequest: .authorized)
+        let authorizer = FakeCameraAuthorizer(initial: camera, grantOnRequest: grantOnRequest)
         return MenuBarShell(
             scheduler: BreakScheduler(
                 clock: clock,
@@ -27,6 +28,12 @@ final class OnboardingFlowTests: XCTestCase {
             primesCameraAtLaunch: false,
             presentsOnboardingAtLaunch: presentsOnboardingAtLaunch
         )
+    }
+
+    private func settlePreferCameraTask() async {
+        await Task.yield()
+        await Task.yield()
+        try? await Task.sleep(for: .milliseconds(50))
     }
 
     func testFreshInstallNeedsOnboardingAndShowsRecovery() {
@@ -52,6 +59,36 @@ final class OnboardingFlowTests: XCTestCase {
         XCTAssertNoThrow(shell.startBreakNow())
     }
 
+    func testCompleteOnboardingRequestingCameraAuthorizesViaSystemAPI() async {
+        let defaults = UserDefaults(suiteName: "unchair.tests.onboarding.flow.\(UUID().uuidString)")!
+        let store = UserDefaultsOnboardingPreferences(defaults: defaults)
+        let shell = makeShell(camera: .notDetermined, onboarding: store)
+
+        shell.completeOnboardingRequestingCamera()
+        await settlePreferCameraTask()
+
+        XCTAssertTrue(shell.hasCompletedOnboarding)
+        XCTAssertEqual(shell.cameraVerificationPreference, .enabled)
+        XCTAssertEqual(shell.cameraAuthorizationStatus, .authorized)
+    }
+
+    func testCompleteOnboardingRequestingCameraDeniedKeepsRemindersUsable() async {
+        let defaults = UserDefaults(suiteName: "unchair.tests.onboarding.flow.\(UUID().uuidString)")!
+        let store = UserDefaultsOnboardingPreferences(defaults: defaults)
+        let shell = makeShell(
+            camera: .notDetermined,
+            onboarding: store,
+            grantOnRequest: .denied
+        )
+
+        shell.completeOnboardingRequestingCamera()
+        await settlePreferCameraTask()
+
+        XCTAssertTrue(shell.hasCompletedOnboarding)
+        XCTAssertEqual(shell.cameraVerificationPreference, .skipped)
+        XCTAssertNoThrow(shell.startBreakNow())
+    }
+
     func testPreferCameraVerificationIsReversible() async {
         let defaults = UserDefaults(suiteName: "unchair.tests.onboarding.flow.\(UUID().uuidString)")!
         let store = UserDefaultsOnboardingPreferences(defaults: defaults)
@@ -59,14 +96,29 @@ final class OnboardingFlowTests: XCTestCase {
         shell.completeOnboarding(camera: .skipped)
 
         shell.preferCameraVerification(true)
-        await Task.yield()
-        await Task.yield()
-        try? await Task.sleep(for: .milliseconds(50))
+        await settlePreferCameraTask()
 
         XCTAssertEqual(shell.cameraVerificationPreference, .enabled)
 
         shell.preferCameraVerification(false)
         XCTAssertEqual(shell.cameraVerificationPreference, .skipped)
+    }
+
+    func testPreferCameraVerificationDeniedKeepsPreferenceOff() async {
+        let defaults = UserDefaults(suiteName: "unchair.tests.onboarding.flow.\(UUID().uuidString)")!
+        let store = UserDefaultsOnboardingPreferences(defaults: defaults)
+        let shell = makeShell(
+            camera: .notDetermined,
+            onboarding: store,
+            grantOnRequest: .denied
+        )
+        shell.completeOnboarding(camera: .skipped)
+
+        shell.preferCameraVerification(true)
+        await settlePreferCameraTask()
+
+        XCTAssertEqual(shell.cameraVerificationPreference, .skipped)
+        XCTAssertNoThrow(shell.startBreakNow())
     }
 
     func testExistingAuthorizedInstallMigratesWithoutOnboardingWindow() {

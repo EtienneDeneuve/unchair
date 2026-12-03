@@ -79,24 +79,17 @@ struct OnboardingView: View {
                 .padding(4)
             }
 
-            HStack(spacing: 10) {
-                Button("Reminders only") {
-                    finish(camera: .skipped)
-                }
-                .disabled(isWorking)
-                .keyboardShortcut(.cancelAction)
-
+            HStack {
                 Spacer(minLength: 0)
-
-                Button("Enable camera verification") {
-                    finish(camera: .enabled)
+                Button("Continue") {
+                    finish()
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(isWorking)
                 .keyboardShortcut(.defaultAction)
             }
 
-            Text("You can enable or disable camera verification later in Settings → Camera.")
+            Text("Continue shows the system camera dialog. Reminders still work if you decline — change later in Settings → Camera.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -108,14 +101,10 @@ struct OnboardingView: View {
         }
     }
 
-    private func finish(camera preference: CameraVerificationPreference) {
+    private func finish() {
         isWorking = true
         shell.setLaunchAtLoginEnabled(wantsLaunchAtLogin)
-        switch preference {
-        case .enabled:
-            shell.completeOnboardingEnablingCamera()
-        case .skipped, .undecided:
-            shell.completeOnboarding(camera: .skipped)
-        }
+        // 5.1.1(iv): no custom “grant access” CTA — Continue triggers Apple’s system sheet only.
+        shell.completeOnboardingRequestingCamera()
     }
 }

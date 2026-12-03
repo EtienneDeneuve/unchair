@@ -23,7 +23,7 @@ final class BreakOverlayModelTests: XCTestCase {
         )
 
         XCTAssertEqual(model.headline, "You've been sitting for 52 minutes.")
-        XCTAssertEqual(model.subheadline, "Move your ass.")
+        XCTAssertEqual(model.subheadline, "Stand up. Keep moving.")
         XCTAssertFalse(model.subheadline.lowercased().contains("idiot"))
         XCTAssertFalse(model.subheadline.lowercased().contains("stupid"))
         XCTAssertEqual(model.primaryActionTitle, "Start 90s break")
