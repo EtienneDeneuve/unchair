@@ -17,6 +17,9 @@ Versioning follows SemVer (`MARKETING_VERSION`).
 - Break-due overlay subheadline uses App Store–safe copy (`Stand up. Keep moving.`)
 - Welcome window comes to the front for LSUIElement / menu-bar agents
 
+### Changed
+- MAS Info.plist declares `ITSAppUsesNonExemptEncryption=NO` (HTTPS/OS TLS only) so App Store Connect skips encryption documentation
+
 ## [1.0.2] — 2026-11-23
 
 ### Fixed
