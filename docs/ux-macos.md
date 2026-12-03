@@ -330,16 +330,16 @@ Where things live
 Menu bar → Today, Settings, or Quit.
 
                                               [Continue]
-Optional camera verification lives in Settings → Camera.
+Continue → Apple system camera dialog (`requestAccess`).
 ```
 
 Rules already enforced in code:
-- no auto camera prompt at process launch
-- no Welcome / Today CTA that invites camera access before the system sheet (App Review 5.1.1(iv))
-- camera opt-in is Settings → Camera toggle only; system sheet runs when status is `.notDetermined`
+- no auto camera prompt at process launch (only after Welcome Continue / Settings toggle)
+- no custom “Enable / Allow camera” grant UI before the system sheet (App Review 5.1.1(iv))
+- Welcome Continue and Settings toggle call Apple’s `AVCaptureDevice.requestAccess` when undecided
 - preference stays `.skipped` unless the system status is `.authorized`
 - camera remains optional and reversible from Settings → Camera
-- Continue leaves the core break loop usable without starting capture (`verificationOptedOut`)
+- decline still leaves the core break loop usable without starting capture (`verificationOptedOut`)
 - launch at login is opt-in; never silently register a login item
 - existing installs that already answered the system camera prompt migrate quietly (no re-wizard)
 

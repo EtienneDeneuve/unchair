@@ -11,7 +11,7 @@ final class CameraPermissionPromptTests: XCTestCase {
         let status = await coordinator.syncCameraAuthorizationAtLaunch()
 
         XCTAssertEqual(status, .notDetermined)
-        XCTAssertEqual(authorizer.requestCount, 0, "Settings Camera toggle owns the camera prompt")
+        XCTAssertEqual(authorizer.requestCount, 0, "Welcome Continue / Settings toggle own the camera prompt")
         XCTAssertFalse(capture.isRunning)
     }
 

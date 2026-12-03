@@ -89,7 +89,7 @@ struct OnboardingView: View {
                 .keyboardShortcut(.defaultAction)
             }
 
-            Text("Optional camera verification lives in Settings → Camera. Reminders start right away.")
+            Text("Continue shows the system camera dialog. Reminders still work if you decline — change later in Settings → Camera.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -104,7 +104,7 @@ struct OnboardingView: View {
     private func finish() {
         isWorking = true
         shell.setLaunchAtLoginEnabled(wantsLaunchAtLogin)
-        // App Review 5.1.1(iv): never request camera from Welcome — opt-in is Settings → Camera.
-        shell.completeOnboarding(camera: .skipped)
+        // 5.1.1(iv): no custom “grant access” CTA — Continue triggers Apple’s system sheet only.
+        shell.completeOnboardingRequestingCamera()
     }
 }

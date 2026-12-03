@@ -59,6 +59,36 @@ final class OnboardingFlowTests: XCTestCase {
         XCTAssertNoThrow(shell.startBreakNow())
     }
 
+    func testCompleteOnboardingRequestingCameraAuthorizesViaSystemAPI() async {
+        let defaults = UserDefaults(suiteName: "unchair.tests.onboarding.flow.\(UUID().uuidString)")!
+        let store = UserDefaultsOnboardingPreferences(defaults: defaults)
+        let shell = makeShell(camera: .notDetermined, onboarding: store)
+
+        shell.completeOnboardingRequestingCamera()
+        await settlePreferCameraTask()
+
+        XCTAssertTrue(shell.hasCompletedOnboarding)
+        XCTAssertEqual(shell.cameraVerificationPreference, .enabled)
+        XCTAssertEqual(shell.cameraAuthorizationStatus, .authorized)
+    }
+
+    func testCompleteOnboardingRequestingCameraDeniedKeepsRemindersUsable() async {
+        let defaults = UserDefaults(suiteName: "unchair.tests.onboarding.flow.\(UUID().uuidString)")!
+        let store = UserDefaultsOnboardingPreferences(defaults: defaults)
+        let shell = makeShell(
+            camera: .notDetermined,
+            onboarding: store,
+            grantOnRequest: .denied
+        )
+
+        shell.completeOnboardingRequestingCamera()
+        await settlePreferCameraTask()
+
+        XCTAssertTrue(shell.hasCompletedOnboarding)
+        XCTAssertEqual(shell.cameraVerificationPreference, .skipped)
+        XCTAssertNoThrow(shell.startBreakNow())
+    }
+
     func testPreferCameraVerificationIsReversible() async {
         let defaults = UserDefaults(suiteName: "unchair.tests.onboarding.flow.\(UUID().uuidString)")!
         let store = UserDefaultsOnboardingPreferences(defaults: defaults)

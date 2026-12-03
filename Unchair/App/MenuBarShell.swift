@@ -1029,7 +1029,27 @@ final class MenuBarShell: MQTTCommandPerforming {
         restoreAccessoryPolicyIfIdle()
     }
 
-    /// Reversible Settings path — App Review 5.1.1(iv): request TCC only after the toggle, and
+    /// Welcome → Continue: explain first, then call Apple’s `AVCaptureDevice.requestAccess`
+    /// (no custom grant UI). Preference follows the system result only.
+    func completeOnboardingRequestingCamera() {
+        publishMenuBarObservation(force: true)
+        Task { [weak self] in
+            guard let self else { return }
+            let status = await self.cameraCoordinator.requestCameraAccess()
+            if status == .authorized {
+                self.onboarding.complete(camera: .enabled)
+            } else {
+                self.onboarding.complete(camera: .skipped)
+            }
+            self.cameraCoordinator.stopSettingsPreview()
+            self.publishMenuBarObservation(force: true)
+            self.syncOverlay()
+            OnboardingWindowController.shared.close()
+            restoreAccessoryPolicyIfIdle()
+        }
+    }
+
+    /// Reversible Settings path — request TCC via Apple’s API when undecided, and
     /// persist `.enabled` only when the system status is `.authorized`.
     func preferCameraVerification(_ enabled: Bool) {
         if enabled {
