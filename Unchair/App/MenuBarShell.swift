@@ -1027,35 +1027,22 @@ final class MenuBarShell: MQTTCommandPerforming {
         restoreAccessoryPolicyIfIdle()
     }
 
-    /// Opt into verification: may show the system camera sheet, then mark onboarding done.
-    func completeOnboardingEnablingCamera() {
-        publishMenuBarObservation(force: true)
-        Task { [weak self] in
-            guard let self else { return }
-            // Request TCC only — do not leave a Vision session running after Welcome closes (#112).
-            let status = await self.cameraCoordinator.requestCameraAccess()
-            if status == .authorized {
-                self.onboarding.complete(camera: .enabled)
-            } else {
-                // User dismissed or denied — keep reminders usable; preference stays reversible.
-                self.onboarding.complete(camera: .skipped)
-            }
-            self.cameraCoordinator.stopSettingsPreview()
-            self.publishMenuBarObservation(force: true)
-            self.syncOverlay()
-            OnboardingWindowController.shared.close()
-            restoreAccessoryPolicyIfIdle()
-        }
-    }
-
-    /// Reversible Settings path after skipping camera during onboarding.
+    /// Reversible Settings path — App Review 5.1.1(iv): request TCC only after the toggle, and
+    /// persist `.enabled` only when the system status is `.authorized`.
     func preferCameraVerification(_ enabled: Bool) {
         if enabled {
-            onboarding.cameraVerificationPreference = .enabled
             Task { [weak self] in
                 guard let self else { return }
-                _ = await self.cameraCoordinator.requestCameraAccess()
-                // Today / toggle opt-in must not start an unbounded Settings preview session.
+                var status = self.cameraAuthorizationStatus
+                if status == .notDetermined {
+                    status = await self.cameraCoordinator.requestCameraAccess()
+                }
+                if status == .authorized {
+                    self.onboarding.cameraVerificationPreference = .enabled
+                } else {
+                    self.onboarding.cameraVerificationPreference = .skipped
+                }
+                // Toggle opt-in must not start an unbounded Settings preview session.
                 self.cameraCoordinator.stopSettingsPreview()
                 self.publishMenuBarObservation(force: true)
                 self.syncOverlay()

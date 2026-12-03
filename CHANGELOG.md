@@ -10,6 +10,12 @@ Versioning follows SemVer (`MARKETING_VERSION`).
 ### Changed
 - Mac App Store channel: disable OpenMetrics HTTP scrape server and local CLI control socket under App Sandbox (`docs/mas-sandbox.md`) (#138)
 
+## [1.0.3] — 2026-12-03
+
+### Fixed
+- Mac App Store Review **5.1.1(iv)**: Welcome / Today / Settings no longer invite camera access before the system dialog; opt-in is Settings → Camera toggle only, and preference enables only after `.authorized` (orga#83)
+- Break-due overlay subheadline uses App Store–safe copy (`Stand up. Keep moving.`)
+
 ## [1.0.2] — 2026-11-23
 
 ### Fixed

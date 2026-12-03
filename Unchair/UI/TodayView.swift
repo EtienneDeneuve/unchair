@@ -41,12 +41,6 @@ struct TodayView: View {
                         shell.openCameraPrivacySettings()
                     }
                     .accessibilityHint("Opens System Settings Privacy and Security Camera")
-                } else {
-                    Button("Enable camera verification") {
-                        shell.preferCameraVerification(true)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .accessibilityHint("Requests camera access for sit to stand verification")
                 }
                 Button("Settings…") {
                     shell.openSettings(pane: .camera)
